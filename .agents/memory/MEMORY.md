@@ -1,0 +1,1 @@
+- [Haptic engine lib export](haptic-engine-lib-export.md) — workspace libs consumed by api-server need `exports: {".": "./src/index.ts"}`, not `main: dist/index.js`

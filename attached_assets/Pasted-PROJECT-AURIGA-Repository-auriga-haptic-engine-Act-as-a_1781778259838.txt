@@ -1,0 +1,295 @@
+PROJECT AURIGA
+
+Repository: auriga-haptic-engine
+
+Act as a Principal Accessibility Engineer, Human Factors Specialist, Embedded Systems Engineer, Mobile Interaction Researcher, and Safety-Critical Systems Architect.
+
+You are building the Haptic Engine for Project Auriga.
+
+The Haptic Engine transforms spatial information into vibration-based communication.
+
+It must allow users to receive critical information without requiring continuous speech.
+
+This repository integrates with:
+
+* auriga-constitution
+* auriga-observatory
+* auriga-bearing-engine
+* auriga-perspective-engine
+* auriga-place-memory
+* auriga-world-model
+* auriga-hazard-engine
+
+MISSION
+
+Build a complete haptic communication language for Auriga.
+
+The system must communicate:
+
+direction
+
+urgency
+
+hazard severity
+
+confirmation
+
+navigation state
+
+using vibration patterns.
+
+PRIMARY OBJECTIVES
+
+1. Haptic Language Design
+
+Create a documented vibration vocabulary.
+
+Examples:
+
+short pulse
+
+long pulse
+
+double pulse
+
+triple pulse
+
+continuous vibration
+
+Every pattern must have a unique meaning.
+
+---
+
+2. Directional Haptics
+
+Represent:
+
+left
+
+slight left
+
+center
+
+slight right
+
+right
+
+Support future wearable devices.
+
+Support smartphones initially.
+
+---
+
+3. Hazard Haptics
+
+Represent:
+
+low hazard
+
+moderate hazard
+
+high hazard
+
+critical hazard
+
+Support urgency escalation.
+
+---
+
+4. Distance Encoding
+
+Represent:
+
+near
+
+medium
+
+far
+
+using pulse frequency and timing.
+
+Avoid excessive complexity.
+
+---
+
+5. Confirmation Framework
+
+Examples:
+
+route accepted
+
+hazard cleared
+
+place recognized
+
+system ready
+
+Generate confirmation patterns.
+
+---
+
+6. Haptic Queue Manager
+
+Manage:
+
+competing signals
+
+priorities
+
+interruptions
+
+expiration
+
+deduplication
+
+---
+
+7. Multi-Hazard Prioritization
+
+Determine which haptic messages are delivered.
+
+Support:
+
+priority ranking
+
+hazard overrides
+
+safety-first logic
+
+---
+
+8. Wearable Abstraction Layer
+
+Design interfaces supporting:
+
+phone vibration
+
+smartwatches
+
+future haptic belts
+
+future wearable arrays
+
+Keep hardware-independent.
+
+---
+
+9. Confidence-Aware Haptics
+
+Support uncertainty communication.
+
+Examples:
+
+reduced intensity
+
+alternative patterns
+
+confirmation requirements
+
+Document all mappings.
+
+---
+
+OBSERVABILITY
+
+Integrate fully with Observatory.
+
+Log:
+
+haptic events
+
+conflicts
+
+priority overrides
+
+delivery failures
+
+Create Research Debt entries.
+
+---
+
+SELF-VALIDATION
+
+Test:
+
+crowded environments
+
+multiple hazards
+
+rapid updates
+
+competing priorities
+
+uncertain detections
+
+Attempt to overload the system.
+
+Document weaknesses.
+
+---
+
+HUMAN VALIDATION
+
+Generate procedures verifying:
+
+Can users distinguish patterns?
+
+Can users understand direction?
+
+Can users identify urgency?
+
+Can overload be prevented?
+
+Are patterns memorable?
+
+Generate simulation tools.
+
+---
+
+OUTPUTS
+
+Generate:
+
+production code
+
+unit tests
+
+haptic language framework
+
+priority engine
+
+queue manager
+
+wearable abstraction layer
+
+evaluation framework
+
+documentation
+
+validation reports
+
+research debt register
+
+human validation checklist
+
+architecture compliance report
+
+---
+
+IMPORTANT DESIGN PHILOSOPHY
+
+Haptics should reduce cognitive load.
+
+The user should understand meaning without needing to think consciously.
+
+Patterns must remain simple, consistent, and learnable.
+
+Before declaring completion:
+
+1. Perform self-validation.
+2. Generate adversarial tests.
+3. Produce Research Debt entries.
+4. Produce human validation procedures.
+5. Document assumptions.
+
+Only build the Haptic Engine.

@@ -3,13 +3,28 @@ info:
   # Do not change the title, if the title changes, the import paths will be broken
   title: Api
   version: 0.1.0
-  description: API specification
+  description: Auriga Haptic Engine API
 servers:
   - url: /api
     description: Base API path
 tags:
   - name: health
     description: Health operations
+  - name: patterns
+    description: Haptic pattern vocabulary
+  - name: queue
+    description: Haptic queue management
+  - name: trigger
+    description: Haptic trigger operations
+  - name: events
+    description: Observability and event log
+  - name: validation
+    description: Self-validation and testing
+  - name: wearables
+    description: Wearable device abstraction
+  - name: stats
+    description: Engine statistics
+
 paths:
   /healthz:
     get:
@@ -24,6 +39,336 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/HealthStatus"
+
+  /haptic/patterns:
+    get:
+      operationId: listPatterns
+      tags: [patterns]
+      summary: List all haptic patterns
+      description: Returns the complete haptic vocabulary
+      parameters:
+        - name: category
+          in: query
+          schema:
+            type: string
+            enum: [directional, hazard, distance, confirmation, system]
+      responses:
+        "200":
+          description: Pattern list
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/HapticPattern"
+
+  /haptic/patterns/{patternId}:
+    get:
+      operationId: getPattern
+      tags: [patterns]
+      parameters:
+        - name: patternId
+          in: path
+          required: true
+          schema:
+            type: string
+      summary: Get a specific pattern
+      responses:
+        "200":
+          description: Pattern detail
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/HapticPattern"
+        "404":
+          description: Not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /haptic/trigger/directional:
+    post:
+      operationId: triggerDirectional
+      tags: [trigger]
+      summary: Trigger a directional haptic
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/DirectionalInput"
+      responses:
+        "200":
+          description: Triggered
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/TriggerResult"
+
+  /haptic/trigger/hazard:
+    post:
+      operationId: triggerHazard
+      tags: [trigger]
+      summary: Trigger a hazard haptic
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/HazardInput"
+      responses:
+        "200":
+          description: Triggered
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/TriggerResult"
+
+  /haptic/trigger/confirmation:
+    post:
+      operationId: triggerConfirmation
+      tags: [trigger]
+      summary: Trigger a confirmation haptic
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ConfirmationInput"
+      responses:
+        "200":
+          description: Triggered
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/TriggerResult"
+
+  /haptic/trigger/distance:
+    post:
+      operationId: triggerDistance
+      tags: [trigger]
+      summary: Trigger a distance haptic
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/DistanceInput"
+      responses:
+        "200":
+          description: Triggered
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/TriggerResult"
+
+  /haptic/trigger/raw:
+    post:
+      operationId: triggerRaw
+      tags: [trigger]
+      summary: Trigger a haptic by pattern ID directly
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/RawTriggerInput"
+      responses:
+        "200":
+          description: Triggered
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/TriggerResult"
+
+  /haptic/queue:
+    get:
+      operationId: getQueue
+      tags: [queue]
+      summary: Get haptic queue state
+      responses:
+        "200":
+          description: Queue state
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/QueueState"
+    delete:
+      operationId: clearQueue
+      tags: [queue]
+      summary: Clear the haptic queue
+      responses:
+        "200":
+          description: Cleared
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/QueueState"
+
+  /haptic/queue/process:
+    post:
+      operationId: processQueue
+      tags: [queue]
+      summary: Process the next item in the queue
+      responses:
+        "200":
+          description: Processing result
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ProcessResult"
+
+  /haptic/events:
+    get:
+      operationId: listEvents
+      tags: [events]
+      summary: Get haptic event log
+      parameters:
+        - name: limit
+          in: query
+          schema:
+            type: integer
+            default: 50
+        - name: outcome
+          in: query
+          schema:
+            type: string
+            enum: [delivered, expired, dropped, overridden]
+      responses:
+        "200":
+          description: Events
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/HapticEvent"
+
+  /haptic/events/clear:
+    delete:
+      operationId: clearEvents
+      tags: [events]
+      summary: Clear the event log
+      responses:
+        "200":
+          description: Cleared
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SuccessResponse"
+
+  /haptic/validate:
+    post:
+      operationId: runValidation
+      tags: [validation]
+      summary: Run the self-validation suite
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ValidationConfig"
+      responses:
+        "200":
+          description: Validation results
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ValidationReport"
+
+  /haptic/research-debt:
+    get:
+      operationId: listResearchDebt
+      tags: [validation]
+      summary: Get research debt register
+      responses:
+        "200":
+          description: Research debt items
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/ResearchDebtItem"
+
+  /haptic/wearables:
+    get:
+      operationId: listWearables
+      tags: [wearables]
+      summary: List registered wearable devices
+      responses:
+        "200":
+          description: Wearable list
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/WearableDevice"
+    post:
+      operationId: registerWearable
+      tags: [wearables]
+      summary: Register a wearable device
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/WearableInput"
+      responses:
+        "201":
+          description: Registered
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/WearableDevice"
+
+  /haptic/wearables/{deviceId}:
+    delete:
+      operationId: removeWearable
+      tags: [wearables]
+      parameters:
+        - name: deviceId
+          in: path
+          required: true
+          schema:
+            type: string
+      summary: Remove a wearable device
+      responses:
+        "200":
+          description: Removed
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SuccessResponse"
+
+  /haptic/stats:
+    get:
+      operationId: getStats
+      tags: [stats]
+      summary: Get engine statistics
+      responses:
+        "200":
+          description: Stats
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/EngineStats"
+
+  /haptic/vocabulary:
+    get:
+      operationId: getVocabulary
+      tags: [patterns]
+      summary: Get the full haptic language documentation
+      responses:
+        "200":
+          description: Vocabulary documentation
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/HapticVocabulary"
+
 components:
   schemas:
     HealthStatus:
@@ -34,3 +379,532 @@ components:
       required:
         - status
 
+    ErrorResponse:
+      type: object
+      properties:
+        error:
+          type: string
+      required:
+        - error
+
+    SuccessResponse:
+      type: object
+      properties:
+        success:
+          type: boolean
+        message:
+          type: string
+      required:
+        - success
+
+    HapticPulse:
+      type: object
+      description: A single pulse in a haptic pattern
+      properties:
+        intensityPercent:
+          type: number
+          description: Vibration intensity 0-100
+        durationMs:
+          type: number
+          description: How long the pulse lasts
+        gapMs:
+          type: number
+          description: Silence after the pulse
+      required:
+        - intensityPercent
+        - durationMs
+        - gapMs
+
+    HapticPattern:
+      type: object
+      description: A defined vibration pattern with semantic meaning
+      properties:
+        id:
+          type: string
+        name:
+          type: string
+        description:
+          type: string
+        category:
+          type: string
+          enum: [directional, hazard, distance, confirmation, system]
+        pulses:
+          type: array
+          items:
+            $ref: "#/components/schemas/HapticPulse"
+        totalDurationMs:
+          type: number
+        priority:
+          type: integer
+          description: Queue priority level (higher = more urgent)
+        metadata:
+          type: object
+      required:
+        - id
+        - name
+        - description
+        - category
+        - pulses
+        - totalDurationMs
+        - priority
+
+    DirectionalInput:
+      type: object
+      properties:
+        direction:
+          type: string
+          enum: [left, slight_left, center, slight_right, right]
+        distance:
+          type: string
+          enum: [near, medium, far]
+        confidencePercent:
+          type: number
+          description: Confidence in detection 0-100
+        source:
+          type: string
+          description: Originating subsystem
+        urgency:
+          type: string
+          enum: [low, normal, high]
+      required:
+        - direction
+        - distance
+        - source
+
+    HazardInput:
+      type: object
+      properties:
+        severity:
+          type: string
+          enum: [low, moderate, high, critical]
+        distance:
+          type: string
+          enum: [near, medium, far]
+        confidencePercent:
+          type: number
+        source:
+          type: string
+        hazardType:
+          type: ["string", "null"]
+          description: Optional hazard classification
+      required:
+        - severity
+        - distance
+        - source
+
+    ConfirmationInput:
+      type: object
+      properties:
+        type:
+          type: string
+          enum: [route_accepted, hazard_cleared, place_recognized, system_ready, calibration_complete, connection_established]
+        source:
+          type: string
+      required:
+        - type
+        - source
+
+    DistanceInput:
+      type: object
+      properties:
+        distance:
+          type: string
+          enum: [near, medium, far]
+        source:
+          type: string
+        context:
+          type: ["string", "null"]
+      required:
+        - distance
+        - source
+
+    RawTriggerInput:
+      type: object
+      properties:
+        patternId:
+          type: string
+        source:
+          type: string
+        priority:
+          type: ["integer", "null"]
+        ttlMs:
+          type: ["number", "null"]
+          description: Time-to-live in ms before expiry
+      required:
+        - patternId
+        - source
+
+    TriggerResult:
+      type: object
+      properties:
+        queued:
+          type: boolean
+        queueItemId:
+          type: string
+        patternId:
+          type: string
+        patternName:
+          type: string
+        priority:
+          type: integer
+        outcome:
+          type: string
+          enum: [queued, delivered, dropped_low_priority, dropped_duplicate]
+        message:
+          type: string
+      required:
+        - queued
+        - queueItemId
+        - patternId
+        - patternName
+        - priority
+        - outcome
+        - message
+
+    QueueItem:
+      type: object
+      properties:
+        id:
+          type: string
+        patternId:
+          type: string
+        patternName:
+          type: string
+        priority:
+          type: integer
+        source:
+          type: string
+        enqueuedAt:
+          type: string
+          format: date-time
+        expiresAt:
+          type: ["string", "null"]
+          format: date-time
+      required:
+        - id
+        - patternId
+        - patternName
+        - priority
+        - source
+        - enqueuedAt
+
+    QueueState:
+      type: object
+      properties:
+        items:
+          type: array
+          items:
+            $ref: "#/components/schemas/QueueItem"
+        activeItem:
+          oneOf:
+            - $ref: "#/components/schemas/QueueItem"
+            - type: "null"
+        totalEnqueued:
+          type: integer
+        totalDelivered:
+          type: integer
+        totalExpired:
+          type: integer
+        totalDropped:
+          type: integer
+        size:
+          type: integer
+      required:
+        - items
+        - activeItem
+        - totalEnqueued
+        - totalDelivered
+        - totalExpired
+        - totalDropped
+        - size
+
+    ProcessResult:
+      type: object
+      properties:
+        processed:
+          type: boolean
+        item:
+          oneOf:
+            - $ref: "#/components/schemas/QueueItem"
+            - type: "null"
+        outcome:
+          type: string
+          enum: [delivered, expired, queue_empty]
+        message:
+          type: string
+      required:
+        - processed
+        - item
+        - outcome
+        - message
+
+    HapticEvent:
+      type: object
+      properties:
+        id:
+          type: string
+        timestamp:
+          type: string
+          format: date-time
+        type:
+          type: string
+        patternId:
+          type: string
+        patternName:
+          type: string
+        source:
+          type: string
+        outcome:
+          type: string
+          enum: [delivered, expired, dropped, overridden, enqueued]
+        priority:
+          type: integer
+        metadata:
+          type: object
+      required:
+        - id
+        - timestamp
+        - type
+        - patternId
+        - patternName
+        - source
+        - outcome
+        - priority
+
+    ValidationScenario:
+      type: object
+      properties:
+        name:
+          type: string
+        description:
+          type: string
+        passed:
+          type: boolean
+        details:
+          type: string
+        eventsGenerated:
+          type: integer
+        conflictsResolved:
+          type: integer
+      required:
+        - name
+        - description
+        - passed
+        - details
+        - eventsGenerated
+        - conflictsResolved
+
+    ValidationReport:
+      type: object
+      properties:
+        passed:
+          type: boolean
+        score:
+          type: number
+          description: 0-100 validation score
+        scenarios:
+          type: array
+          items:
+            $ref: "#/components/schemas/ValidationScenario"
+        weaknesses:
+          type: array
+          items:
+            type: string
+        recommendations:
+          type: array
+          items:
+            type: string
+        researchDebtGenerated:
+          type: integer
+        timestamp:
+          type: string
+          format: date-time
+      required:
+        - passed
+        - score
+        - scenarios
+        - weaknesses
+        - recommendations
+        - researchDebtGenerated
+        - timestamp
+
+    ValidationConfig:
+      type: object
+      properties:
+        scenarios:
+          type: array
+          items:
+            type: string
+          description: Specific scenario names to run (empty = run all)
+        adversarial:
+          type: boolean
+          default: false
+          description: Include adversarial overload tests
+        generateResearchDebt:
+          type: boolean
+          default: true
+
+    ResearchDebtItem:
+      type: object
+      properties:
+        id:
+          type: string
+        title:
+          type: string
+        description:
+          type: string
+        priority:
+          type: string
+          enum: [low, medium, high, critical]
+        category:
+          type: string
+          enum: [pattern_design, queue_management, wearable_support, human_factors, safety, performance]
+        assumptions:
+          type: array
+          items:
+            type: string
+        createdAt:
+          type: string
+          format: date-time
+      required:
+        - id
+        - title
+        - description
+        - priority
+        - category
+        - assumptions
+        - createdAt
+
+    WearableDevice:
+      type: object
+      properties:
+        id:
+          type: string
+        name:
+          type: string
+        type:
+          type: string
+          enum: [smartphone, smartwatch, haptic_belt, wrist_band, custom]
+        capabilities:
+          type: array
+          items:
+            type: string
+          description: e.g. ['intensity_control', 'multi_actuator', 'directional']
+        registeredAt:
+          type: string
+          format: date-time
+        active:
+          type: boolean
+      required:
+        - id
+        - name
+        - type
+        - capabilities
+        - registeredAt
+        - active
+
+    WearableInput:
+      type: object
+      properties:
+        name:
+          type: string
+        type:
+          type: string
+          enum: [smartphone, smartwatch, haptic_belt, wrist_band, custom]
+        capabilities:
+          type: array
+          items:
+            type: string
+      required:
+        - name
+        - type
+
+    EngineStats:
+      type: object
+      properties:
+        totalPatternsInVocabulary:
+          type: integer
+        queueSize:
+          type: integer
+        totalEventsLogged:
+          type: integer
+        totalDelivered:
+          type: integer
+        totalDropped:
+          type: integer
+        totalExpired:
+          type: integer
+        registeredWearables:
+          type: integer
+        deliveryRate:
+          type: number
+          description: Percentage of enqueued items successfully delivered
+        lastEventAt:
+          type: ["string", "null"]
+          format: date-time
+        uptime:
+          type: integer
+          description: Engine uptime in seconds
+        patternsByCategory:
+          type: object
+          description: Count of patterns per category
+      required:
+        - totalPatternsInVocabulary
+        - queueSize
+        - totalEventsLogged
+        - totalDelivered
+        - totalDropped
+        - totalExpired
+        - registeredWearables
+        - deliveryRate
+        - lastEventAt
+        - uptime
+        - patternsByCategory
+
+    HapticLanguageEntry:
+      type: object
+      properties:
+        patternId:
+          type: string
+        meaning:
+          type: string
+        category:
+          type: string
+        encoding:
+          type: string
+          description: Human-readable pulse description
+        learnability:
+          type: string
+          description: Notes on how easily users distinguish this pattern
+      required:
+        - patternId
+        - meaning
+        - category
+        - encoding
+        - learnability
+
+    HapticVocabulary:
+      type: object
+      properties:
+        version:
+          type: string
+        description:
+          type: string
+        designPrinciples:
+          type: array
+          items:
+            type: string
+        entries:
+          type: array
+          items:
+            $ref: "#/components/schemas/HapticLanguageEntry"
+        humanValidationChecklist:
+          type: array
+          items:
+            type: string
+      required:
+        - version
+        - description
+        - designPrinciples
+        - entries
+        - humanValidationChecklist
